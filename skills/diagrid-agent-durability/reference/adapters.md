@@ -73,6 +73,22 @@ Import the runner from the framework's module: `DaprWorkflowAgentRunner` for mos
 `DaprWorkflowGraphRunner` for LangGraph, `DaprWorkflowDeepAgentRunner` for Deep Agents,
 `DaprWorkflowHolmesRunner` for HolmesGPT. Then `runner.serve(...)` serves the routes under "How a run starts".
 
+**Keep the app's own HTTP API when it has one.** `serve()` is a whole server of its own,
+on port 5001 with `POST /agent/run`, so using it replaces a route the user already has,
+such as `POST /run`. To keep that route instead:
+
+- Call `runner.start()` when the app starts (for FastAPI, in its `lifespan`) and
+  `runner.shutdown()` when it stops. `start()` registers the workflow worker, and that is
+  also where runs that were in flight when the process died resume.
+- In the route, start the run with `runner.run_async(..., workflow_id=<run id>)` and read
+  events until `workflow_completed`; it yields `workflow_failed` or `workflow_error` on
+  failure. `run_sync(...)` blocks the same way, and LangGraph, Deep Agents and HolmesGPT
+  name it `invoke(...)` instead.
+- A crash drops the open HTTP request even though the run resumes. Give each run an id the
+  caller can see, and add a route that reads the run back:
+  `DaprWorkflowClient().get_workflow_state(<run id>)` from `dapr.ext.workflow`.
+
+
 Components are discovered **by name**, not by configuration. Outside Diagrid, ship the
 app's own components as `agent-memory`, `agent-pubsub`, `agent-registry`, `agent-configuration` and
 `agent-runtime`, or discovery silently finds nothing and the failure looks like a
@@ -100,7 +116,7 @@ app tunnel.
 
 | Adapter | Start a run | Read it back |
 | --- | --- | --- |
-| Python, all but HolmesGPT | `runner.serve(...)` listens on port 5001 unless given another. `POST /agent/run` with `{"task": "..."}` (LangGraph and Deep Agents also take `messages`; add `thread_id` or `session_id` to continue a conversation). It waits for the run to finish and returns its `instance_id`. In code: `runner.run_sync(...)` | `GET /agent/run/<instance_id>` |
+| Python, all but HolmesGPT | `runner.serve(...)` listens on port 5001 unless given another. `POST /agent/run` with `{"task": "..."}` (LangGraph and Deep Agents also take `messages`; add `thread_id` or `session_id` to continue a conversation). It waits for the run to finish and returns its `instance_id`. In code: `runner.run_sync(...)`, or `runner.invoke(...)` for LangGraph and Deep Agents | `GET /agent/run/<instance_id>` |
 | Python, HolmesGPT | `POST /investigations` with `{"question": "..."}`. It returns at once with a `workflow_id` | `GET /investigations/<workflow_id>` |
 | .NET | No route in the library: the app maps its own, as the quickstart's `POST /run` does. In code: `IDaprAgentInvoker.RunAgentAsync(agent, message)` | The app's own route, or `diagrid_get_workflow_run` |
 | Java | No route in the library: putting the starter on the classpath makes `ChatClient.call()` durable, so whatever the app already calls it from starts a run | `diagrid_get_workflow_run` |

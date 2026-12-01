@@ -241,16 +241,26 @@ so keep tool signatures backward compatible or version the tool name.
 The loop needs the Dapr Workflow SDK for its language and no Diagrid package:
 `dapr-ext-workflow`, `@dapr/dapr`, `github.com/dapr/durabletask-go`, `Dapr.Workflow` or
 `io.dapr:dapr-sdk-workflows`. The language files of `diagrid-workflow-scaffold` have the versions
-and the coordinate traps. Any Dapr 1.18 sidecar runs it. On a laptop that is `dapr init`
-once, then the worker under `dapr run --app-id <app-id> -- <run command>` with no app
-port: a worker dials its sidecar and polls for work, so it has nothing to listen on.
+and the coordinate traps. On Diagrid, run the worker with the connection values from
+`diagrid-develop` section 3; no local sidecar is involved. Without Diagrid, any Dapr 1.18
+sidecar runs it: `dapr init` once, then the worker under
+`dapr run --app-id <app-id> -- <run command>` with no app port. Either way a worker dials
+its sidecar and polls for work, so it has nothing to listen on.
+
+**An agent whose interface is an HTTP route keeps it.** Run the worker in the same process
+as the server: start it when the server starts, and have the route schedule the run with
+an instance id of its own, then wait for it. A crash drops the open request even though
+the run resumes, so return that id to the caller and add a route that reads the run back
+with the workflow client.
 
 The kill test is the proof that the loop is durable. It is opt-in: offer it once the
 first run succeeds, and run it when the user asks for it or accepts. It needs nothing but
 the worker and the SDK's workflow client:
 
-1. Give the agent a slow tool that logs when it starts and when it finishes, with its
-   idempotency key and its process id.
+1. Make one tool slow enough to kill it mid-call, and log when it starts and when it
+   finishes, with its idempotency key and its process id. When the user asked to keep
+   their tools as they are, put the delay behind an environment variable that is off by
+   default.
 2. Start a run from code with the workflow client — "Start a run from code" in the
    language file — naming the instance yourself.
 3. While the slow tool runs, kill the worker with `kill -9`, then start it again.

@@ -43,7 +43,10 @@ Load only the reference for the route and the language you detected.
 
 The Diagrid resource for an agent is the **`Agent`** kind: a connectivity and archiving
 resource in front of an agent that **the user's** app runs. Their process runs the loop
-and the resource takes an endpoint and archive settings. If the user asks for Diagrid to
+and the resource takes an endpoint and archive settings. Set `spec.endpoint` only when
+Diagrid has to call into the process: another app invoking it through Diagrid, or pub/sub
+delivery. A worker that only dials out to its sidecar, which is every run started from
+this machine, leaves it out. If the user asks for Diagrid to
 host or run the agent for them, say it is not something you can set up, and continue with
 their own app fronted by an `Agent`. Never write "create an agent" unqualified: say
 whether you mean the `Agent` resource or their agent code.
