@@ -112,6 +112,11 @@ When it runs:
   also checks the process id changed. A kill that matched nothing passes every other
   check.
 
+Either way, the proof is **the answer of the run you killed**. After the restart, wait for
+that same run id to complete and read its result: from the app's own route for the run, or
+`diagrid_get_workflow_run`, whose output is withheld at the default data-sharing level. A
+fresh run that answers correctly proves the agent works, not that the killed run resumed.
+
 ## 6. MCP tools go through the agent's own sidecar
 
 An agent calls the tools of a Diagrid `MCPServer` through **its own sidecar's MCP
