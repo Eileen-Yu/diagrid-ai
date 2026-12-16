@@ -220,7 +220,7 @@ so clients with a registry-backed server gallery can find it there. The earlier 
 
 | client | skills installed | skills loaded by the client | a Diagrid question answered |
 | --- | --- | --- | --- |
-| Claude Code | ✅ 13/13 | ✅ with 13 skills | ✅ the right skill fires unprompted |
+| Claude Code | ✅ 13/13 | ✅ with 13 skills | ✅ the right skill fires unprompted, and it answers through the MCP server |
 | Codex | ✅ 13/13 | ✅ per-project install, with 13 skills | ✅ the right skill fires unprompted, and it answers through the MCP server |
 | GitHub Copilot CLI | ✅ 13/13 | ✅ per-project install, with 13 skills; `--global` is not read | ✅ the right skill fires unprompted, and it answers through the MCP server |
 | VS Code (Copilot Chat) | ✅ 13/13 (same installer as Copilot CLI) | not yet verified | not yet verified |
@@ -230,7 +230,7 @@ CI runs the real installer for Claude Code, Codex and Copilot on every pull requ
 checks that every skill in `skills/` lands. Loading and answering were checked by hand
 with all 13 skills in December 2026, in Claude Code 2.1.348, Codex 0.169.1 and the Copilot
 CLI 1.0.114: each fired `diagrid-migrate-temporal` and `diagrid-deploy` from a plain prompt
-and called the Diagrid MCP tools. VS Code is not yet verified. If you get it to answer a
+and called the Diagrid MCP tools. How far each Temporal route got is in the table below. VS Code is not yet verified. If you get it to answer a
 Diagrid question, please [report it](#feedback) with the wording you used and which skill
 fired.
 
@@ -239,8 +239,8 @@ For moving off Temporal, the two routes were checked per client:
 | client | rewrite on the Dapr SDK (`diagrid-migrate-temporal`) | run Temporal code unchanged (`diagrid-deploy`) |
 | --- | --- | --- |
 | Claude Code | ✅ reports, waits for approval, then ports; the ports pass their tests | ✅ ran a Temporal sample on Diagrid, unchanged |
-| Codex | ✅ the same, from plugin 0.15.3 | stops correctly when the project is in another organization; not yet run end to end |
-| GitHub Copilot CLI | ✅ the same | stops correctly when the project is in another organization; not yet run end to end |
+| Codex | ✅ the same, from plugin 0.15.3; earlier versions ported without waiting for approval and renamed the workflow types | when the project is in another organization, it names the signed-in organization and stops without creating anything; not yet run end to end |
+| GitHub Copilot CLI | ✅ the same | when the project is in another organization, it stops without creating anything; not yet run end to end |
 
 ## Upgrading
 
