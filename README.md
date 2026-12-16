@@ -240,8 +240,8 @@ For moving off Temporal, the two routes were checked per client:
 | client | rewrite on the Dapr SDK (`diagrid-migrate-temporal`) | run Temporal code unchanged (`diagrid-deploy`) |
 | --- | --- | --- |
 | Claude Code | ✅ reports, waits for approval, then ports; the ports pass their tests (0.14.0, and the report-and-wait step again on 0.15.3) | ✅ ran a Temporal sample on Diagrid, unchanged (0.15.0) |
-| Codex | ✅ the same, from 0.15.3; earlier versions ported without waiting for approval and renamed the workflow types | when the project is in another organization, it names the signed-in organization and stops without creating anything (0.15.3). Ran a Temporal sample end to end on 0.15.4, but through the Diagrid CLI, because the run's approval policy blocked the MCP write tools; not yet run through the MCP server |
-| GitHub Copilot CLI | ✅ the same: on 0.15.1 it reported, waited for approval and then ported; on 0.15.3 it still reports and waits | when the project is in another organization, it stops without creating anything (0.15.1, before the skill said to name the organization); not yet run end to end |
+| Codex | ✅ the same, from 0.15.3; earlier versions ported without waiting for approval and renamed the workflow types | ✅ ran a Temporal sample on Diagrid, unchanged, through the MCP server (0.15.4). When the project is in another organization, it names the signed-in organization and stops without creating anything (0.15.3) |
+| GitHub Copilot CLI | ✅ the same: on 0.15.1 it reported, waited for approval and then ported; on 0.15.3 it still reports and waits | ✅ ran a Temporal sample on Diagrid, unchanged, through the MCP server (0.15.4). When the project is in another organization, it stops without creating anything (0.15.1, before the skill said to name the organization) |
 
 ## Upgrading
 
